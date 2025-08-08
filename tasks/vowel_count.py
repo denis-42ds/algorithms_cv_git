@@ -3,4 +3,4 @@
 # Входная строка может включать буквы(заглавные и строчные), числа и пробелы.
 
 def get_count(text: str) -> int:
-  return 0
+    return sum(1 for char in text.lower() if char in "aeiou")
