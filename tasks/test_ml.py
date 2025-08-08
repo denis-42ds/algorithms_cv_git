@@ -1,6 +1,8 @@
 import numpy as np
 from sklearn.metrics import classification_report
 from typing import Any
+from sklearn.neural_network import MLPClassifier
+# MLP хорошо работает с данными, где есть нелинейная зависимость, характерная для изображений
 
 MODEL = Any
 
@@ -16,11 +18,16 @@ MODEL = Any
 # 3) test_x - данные для тестирования, 2d массив numpy, размерности 10000x784.
 # 4) train_y - метки для тестирования, 1d массив numpy 10000
 
-data = np.load("data/data.npz")
+data = np.load("../data/data.npz")
 train_x = data["train_x"]
 train_y = data["train_y"]
 test_x = data["test_x"]
 test_y = data["test_y"]
+
+# Нормализация данных
+train_x = train_x / 255.0
+test_x = test_x / 255.0
+
 print("Данные обучения (train_x):", type(train_x), train_x.shape)
 print("Метки обучения (train_y):", type(train_y), train_y.shape)
 print("Данные тестирования (test_x):", type(test_x), test_x.shape)
@@ -28,23 +35,33 @@ print("Метки тестирования (test_y):", type(test_y), test_y.shap
 print("Кол-во классов:", num_classes := len(np.unique(train_y)))
 
 def train(x: np.ndarray, y: np.ndarray) -> MODEL:
-  """ Обучение модели """
-  return None
+    """ Обучение модели """
+    # Инициализация классификатора MLP
+    model = MLPClassifier(hidden_layer_sizes=(100, 50), max_iter=200, verbose=True)
+    print("Начало обучения...")
+    model.fit(x, y)
+    print("Обучение завершено.")
+    return model
 
 def test(model: MODEL, test: np.ndarray) -> np.ndarray:
-  """ Тестирование данных, модель возвращает предсказанные метки """
-  dim, _ = test.shape
-  predicted = np.random.randint(0, num_classes, size=dim)
-  return predicted
+    """ Тестирование данных, модель возвращает предсказанные метки """
+    if model is None:
+        raise ValueError("Модель не обучена!")
+
+    print("Начало предсказания...")
+    predicted = model.predict(test)
+    print("Предсказание завершено.")
+    return predicted
 
 def test_quality(predicted: np.ndarray, labels: np.ndarray) -> str:
-  """ Тест качества классификатора, возвращает отчет """
-  assert predicted.shape == labels.shape
-  return classification_report(labels, predicted)
+    """ Тест качества классификатора, возвращает отчет """
+    assert predicted.shape == labels.shape
+    return classification_report(labels, predicted)
 
 # Обучение 
 model = train(train_x, train_y)
 # Тестирование
 predicted = test(model, test_x)
 # Вывод отчета
-print("Отчет качества (test):", test_quality(predicted, test_y))
+print("\nОтчет качества (test):")
+print(test_quality(predicted, test_y))
