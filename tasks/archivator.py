@@ -9,4 +9,31 @@
 # Должен вернуть "W2F3GH" (в виде строки)
 
 def archiving(text: str) -> str:
-  return ""
+    # Если строка пустая, возвращаем пустую строку
+    if not text:
+        return ""
+
+    result = []
+    i = 0
+    while i < len(text):
+        # Начинаем считать количество повторений для текущего символа
+        count = 1
+        current_char = text[i]
+
+        # Итерируемся, пока следующий символ совпадает с текущим
+        j = i + 1
+        while j < len(text) and text[j] == current_char:
+            count += 1
+            j += 1
+
+        # Если символ повторялся больше одного раза, добавляем его количество
+        if count > 1:
+            result.append(str(count))
+
+        # Добавляем сам символ
+        result.append(current_char)
+
+        # Перемещаем указатель на следующий уникальный символ
+        i = j
+
+    return "".join(result)
